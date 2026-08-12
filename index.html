@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAKE — Script to Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14121c;
+    --bg-alt:#191621;
+    --card:#211e30;
+    --card-border:rgba(245,240,230,0.09);
+    --text:#f2efea;
+    --text-dim:#a9a3b8;
+    --text-dimmer:#726d85;
+    --red:#ff4d3d;
+    --teal:#4ee8c6;
+    --amber:#ffc145;
+    --violet:#8b7cf6;
+    --steel:#7c93c9;
+    --font-display:'Big Shoulders Display', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{display:block;}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:3px;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(20,18,28,0.78);
+    border-bottom:1px solid var(--card-border);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;max-width:1120px;margin:0 auto;}
+  .logo{
+    font-family:var(--font-display);
+    font-weight:800;font-size:26px;letter-spacing:0.5px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);}
+  nav.links{display:flex;gap:32px;font-size:14.5px;color:var(--text-dim);}
+  nav.links a:hover{color:var(--text);}
+  .cta-btn{
+    font-family:var(--font-body);font-weight:600;font-size:14px;
+    background:var(--red);color:#1b0d0a;border:none;
+    padding:11px 20px;border-radius:999px;cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cta-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,77,61,0.35);}
+  .ghost-btn{
+    font-family:var(--font-body);font-weight:600;font-size:14px;
+    background:transparent;color:var(--text);border:1px solid var(--card-border);
+    padding:10px 19px;border-radius:999px;cursor:pointer;
+  }
+  .ghost-btn:hover{border-color:var(--text-dim);}
+  @media(max-width:760px){ nav.links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 40px;}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12.5px;letter-spacing:3px;
+    color:var(--teal);text-transform:uppercase;margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--teal);}
+  h1.headline{
+    font-family:var(--font-display);font-weight:700;
+    font-size:clamp(38px,5.4vw,68px);line-height:0.98;letter-spacing:0.2px;
+    margin:0 0 22px;max-width:820px;
+  }
+  h1.headline em{font-style:normal;color:var(--red);}
+  .sub{font-size:18px;color:var(--text-dim);max-width:560px;margin:0 0 34px;}
+  .hero-ctas{display:flex;gap:14px;margin-bottom:56px;flex-wrap:wrap;}
+
+  /* ---------- TOOL ---------- */
+  .tool{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:0;
+    overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,0.6);
+  }
+  .tool-slug{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;border-bottom:1px solid var(--card-border);
+    background:var(--bg-alt);
+  }
+  .tool-slug .slug-text{font-family:var(--font-mono);font-size:12px;color:var(--text-dimmer);letter-spacing:1px;}
+  .slate-marks{display:flex;gap:5px;}
+  .slate-marks span{width:16px;height:8px;background:repeating-linear-gradient(45deg,#fff 0 4px,#111 4px 8px);border-radius:2px;opacity:.5;}
+  .tool-body{padding:26px;}
+  textarea#scriptInput{
+    width:100%;min-height:150px;resize:vertical;
+    background:var(--bg-alt);color:var(--text);
+    border:1px solid var(--card-border);border-radius:10px;
+    padding:16px 18px;font-family:var(--font-body);font-size:15.5px;line-height:1.6;
+  }
+  textarea#scriptInput::placeholder{color:var(--text-dimmer);}
+  .tool-actions{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
+  .link-btn{background:none;border:none;color:var(--text-dim);font-family:var(--font-body);font-size:13.5px;text-decoration:underline;cursor:pointer;padding:0;}
+  .link-btn:hover{color:var(--text);}
+  .status-msg{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dimmer);}
+  .status-msg.err{color:var(--red);}
+
+  /* countdown loader */
+  .countdown{display:none;align-items:center;gap:14px;padding:30px 0 6px;}
+  .countdown.active{display:flex;}
+  .leader{
+    width:52px;height:52px;border-radius:50%;
+    border:2px solid var(--card-border);
+    position:relative;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:18px;color:var(--amber);
+  }
+  .leader::before{
+    content:"";position:absolute;inset:-2px;border-radius:50%;
+    border:2px solid transparent;border-top-color:var(--amber);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .countdown-label{font-family:var(--font-mono);font-size:13px;color:var(--text-dim);}
+
+  /* storyboard results */
+  .storyboard{display:none;padding:0 26px 30px;}
+  .storyboard.active{display:block;}
+  .sb-summary{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:18px 0 16px;border-top:1px solid var(--card-border);margin-top:6px;
+    font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);
+  }
+  .sb-summary strong{color:var(--text);font-weight:500;}
+  .filmstrip{
+    display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;
+    scroll-snap-type:x proximity;
+  }
+  .filmstrip::-webkit-scrollbar{height:6px;}
+  .filmstrip::-webkit-scrollbar-thumb{background:var(--card-border);border-radius:4px;}
+  .scene-card{
+    flex:0 0 240px;scroll-snap-align:start;
+    background:var(--bg-alt);border-radius:12px;
+    border:1px solid var(--card-border);
+    border-left:3px solid var(--mood-color, var(--teal));
+    padding:16px;position:relative;
+  }
+  .scene-card .sprockets{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:0 8px;transform:translateY(-4px);}
+  .scene-card .sprockets span{width:6px;height:6px;background:var(--bg);border:1px solid var(--card-border);border-radius:1px;}
+  .scene-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .scene-num{font-family:var(--font-mono);font-size:11.5px;color:var(--text-dimmer);letter-spacing:1px;}
+  .scene-tc{font-family:var(--font-mono);font-size:11.5px;color:var(--mood-color,var(--teal));}
+  .scene-visual{font-size:14px;color:var(--text);margin-bottom:10px;min-height:54px;}
+  .scene-vo{font-size:12.5px;color:var(--text-dim);font-style:italic;border-top:1px dashed var(--card-border);padding-top:10px;}
+  .scene-mood{
+    display:inline-block;margin-top:10px;font-family:var(--font-mono);font-size:10.5px;
+    letter-spacing:1px;text-transform:uppercase;color:var(--mood-color,var(--teal));
+  }
+  .sb-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap;gap:10px;}
+  .toast{
+    font-family:var(--font-mono);font-size:12px;color:var(--text-dimmer);
+    max-width:420px;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .section{padding:96px 0;}
+  .section-head{max-width:560px;margin-bottom:52px;}
+  .section-head .eyebrow{color:var(--amber);}
+  .section-head .eyebrow::before{background:var(--amber);}
+  h2{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,3.6vw,42px);margin:0 0 12px;line-height:1.05;}
+  .section-head p{color:var(--text-dim);font-size:16px;margin:0;}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .step-num{font-family:var(--font-mono);font-size:13px;color:var(--text-dimmer);margin-bottom:14px;}
+  .step h3{font-family:var(--font-display);font-weight:700;font-size:22px;margin:0 0 10px;}
+  .step p{color:var(--text-dim);font-size:14.5px;margin:0;}
+  @media(max-width:820px){.steps{grid-template-columns:1fr;}}
+
+  /* ---------- FEATURES ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--card-border);border:1px solid var(--card-border);border-radius:16px;overflow:hidden;}
+  .feat{background:var(--bg);padding:30px 26px;}
+  .feat svg{margin-bottom:16px;}
+  .feat h3{font-size:16.5px;margin:0 0 8px;font-weight:600;}
+  .feat p{font-size:13.5px;color:var(--text-dim);margin:0;}
+  @media(max-width:820px){.feat-grid{grid-template-columns:1fr;}}
+
+  /* ---------- TEMPLATES ---------- */
+  .tmpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .tmpl-card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:14px;
+    padding:22px 20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .tmpl-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:1px;color:var(--text-dimmer);text-transform:uppercase;}
+  .tmpl-card h3{font-size:17px;margin:14px 0 8px;font-family:var(--font-display);font-weight:700;}
+  .tmpl-card p{font-size:13px;color:var(--text-dim);margin:0;}
+  @media(max-width:900px){.tmpl-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:560px){.tmpl-grid{grid-template-columns:1fr;}}
+
+  /* ---------- PRICING ---------- */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .price-card{background:var(--bg-alt);border:1px solid var(--card-border);border-radius:16px;padding:28px 24px;}
+  .price-card.featured{border-color:var(--red);position:relative;}
+  .price-card.featured::before{
+    content:"MOST USED";position:absolute;top:-11px;left:24px;
+    background:var(--red);color:#1b0d0a;font-family:var(--font-mono);font-size:10px;
+    letter-spacing:1px;padding:3px 10px;border-radius:999px;font-weight:600;
+  }
+  .price-name{font-family:var(--font-display);font-weight:700;font-size:20px;margin-bottom:6px;}
+  .price-amt{font-family:var(--font-display);font-size:38px;font-weight:700;margin-bottom:2px;}
+  .price-amt span{font-family:var(--font-body);font-size:13px;color:var(--text-dim);font-weight:400;}
+  .price-list{list-style:none;padding:0;margin:20px 0 26px;font-size:13.5px;color:var(--text-dim);}
+  .price-list li{padding:6px 0;border-top:1px solid var(--card-border);}
+  .price-list li:first-child{border-top:none;}
+  @media(max-width:820px){.price-grid{grid-template-columns:1fr;}}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--card-border);padding:44px 0;}
+  .foot-inner{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px;}
+  .foot-note{font-family:var(--font-mono);font-size:11.5px;color:var(--text-dimmer);max-width:440px;line-height:1.7;}
+  .foot-links{display:flex;gap:22px;font-size:13.5px;color:var(--text-dim);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span>TAKE</div>
+    <nav class="links">
+      <a href="#tool">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#templates">Templates</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <button class="cta-btn" onclick="document.getElementById('tool').scrollIntoView({behavior:'smooth'})">Try it free</button>
+  </div>
+</header>
+
+<main class="wrap hero" id="tool">
+  <div class="eyebrow">SCRIPT&nbsp;→&nbsp;SCENE&nbsp;→&nbsp;SCREEN</div>
+  <h1 class="headline">Paste a script.<br>Watch it become a <em>shot list</em><br>before your coffee's cold.</h1>
+  <p class="sub">TAKE reads your script the way a director would — breaking it into scenes, shots, timing, and voiceover cues, ready to hand to an editor or carry into production.</p>
+  <div class="hero-ctas">
+    <button class="cta-btn" onclick="document.getElementById('scriptInput').focus()">Break down a script ↓</button>
+    <button class="ghost-btn" onclick="loadExample()">Load an example</button>
+  </div>
+
+  <div class="tool">
+    <div class="tool-slug">
+      <span class="slug-text">INT. YOUR SCRIPT — DAY</span>
+      <div class="slate-marks"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="tool-body">
+      <textarea id="scriptInput" placeholder="Paste your script, voiceover copy, or even rough bullet points here...">Meet Fernway Coffee. We roast in small batches, every Tuesday, three blocks from where you're standing. No trucks, no warehouses — just beans, fire, and a guy named Theo who's been doing this for eleven years. Your morning cup shouldn't be a mystery. Fernway. Roasted close. Never far.</textarea>
+      <div class="tool-actions">
+        <button class="cta-btn" id="generateBtn" onclick="generateStoryboard()">Break down script</button>
+        <button class="link-btn" onclick="loadExample()">Use example instead</button>
+        <span class="status-msg" id="statusMsg"></span>
+      </div>
+
+      <div class="countdown" id="countdown">
+        <div class="leader" id="leaderNum">3</div>
+        <div class="countdown-label">Blocking scenes, timing lines, reading for tone…</div>
+      </div>
+
+      <div class="storyboard" id="storyboard">
+        <div class="sb-summary">
+          <span><strong id="sceneCount">0</strong> scenes planned</span>
+          <span>Runtime: <strong id="totalRuntime">0:00</strong></span>
+        </div>
+        <div class="filmstrip" id="filmstrip"></div>
+        <div class="sb-footer">
+          <button class="ghost-btn" onclick="showExportNote()">Export shot list</button>
+          <span class="toast" id="exportNote"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">THE&nbsp;PROCESS</div>
+      <h2>Three steps, one script.</h2>
+      <p>No storyboard artist, no timeline software, no blank page. TAKE does the first pass so your team starts at scene one, not square one.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01 / DRAFT</div>
+        <h3>Drop in your script</h3>
+        <p>Paste raw copy, a voiceover script, or even rough bullet points. TAKE doesn't need clean formatting to get started.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02 / BLOCK</div>
+        <h3>AI blocks the scenes</h3>
+        <p>Every line is split into a shot, given a duration, a mood, and a plain-language description of what's on screen.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03 / PRODUCE</div>
+        <h3>Hand off to production</h3>
+        <p>Carry the shot list into an editor to add voiceover, stock footage, and captions, or export it for a production team.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features" style="background:var(--bg-alt);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">UNDER&nbsp;THE&nbsp;HOOD</div>
+      <h2>Everything after the shot list.</h2>
+      <p>The scene planner above is live. The rest of the production pipeline is how TAKE is designed to work end to end.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M15 4v13M9 12l6 6 6-6M6 24h18" stroke="#4ee8c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>AI voiceover</h3>
+        <p>Natural voices in 40+ languages, matched automatically to each scene's mood and pacing.</p>
+      </div>
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect x="4" y="6" width="22" height="16" rx="2" stroke="#ff4d3d" stroke-width="1.6"/><circle cx="10" cy="12" r="1.6" fill="#ff4d3d"/><path d="M4 19l6-5 5 4 5-6 6 7" stroke="#ff4d3d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Stock &amp; B-roll</h3>
+        <p>A licensed footage library matched automatically to every scene's visual description.</p>
+      </div>
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect x="4" y="8" width="22" height="14" rx="2" stroke="#ffc145" stroke-width="1.6"/><path d="M8 18h6M8 14h10" stroke="#ffc145" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <h3>Auto captions</h3>
+        <p>Burned-in or downloadable subtitles, styled to match your brand's type and color.</p>
+      </div>
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="10" stroke="#8b7cf6" stroke-width="1.6"/><path d="M15 9v6l4 2" stroke="#8b7cf6" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <h3>Brand kit</h3>
+        <p>Lock in fonts, colors, and logo placement so every export looks unmistakably like you.</p>
+      </div>
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect x="5" y="5" width="8" height="14" rx="1.5" stroke="#7c93c9" stroke-width="1.6"/><rect x="17" y="9" width="8" height="16" rx="1.5" stroke="#7c93c9" stroke-width="1.6"/></svg>
+        <h3>Multi-format export</h3>
+        <p>Vertical, square, and widescreen cuts generated from the same shot list, no re-editing.</p>
+      </div>
+      <div class="feat">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="10" cy="10" r="3.4" stroke="#4ee8c6" stroke-width="1.6"/><circle cx="20" cy="20" r="3.4" stroke="#4ee8c6" stroke-width="1.6"/><path d="M13 12l4 6" stroke="#4ee8c6" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <h3>Team review</h3>
+        <p>Comment on individual scenes and approve cuts without leaving the browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="templates">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">STARTING&nbsp;POINTS</div>
+      <h2>Built for the videos businesses actually make.</h2>
+      <p>Each template tunes the scene planner's pacing and tone for the format.</p>
+    </div>
+    <div class="tmpl-grid">
+      <div class="tmpl-card">
+        <span class="tmpl-tag">0:30 · Landscape</span>
+        <h3>Product launch</h3>
+        <p>Feature-first pacing, built to end on a call to action.</p>
+      </div>
+      <div class="tmpl-card">
+        <span class="tmpl-tag">1:15 · Landscape</span>
+        <h3>Explainer video</h3>
+        <p>Slower blocking for step-by-step or how-it-works scripts.</p>
+      </div>
+      <div class="tmpl-card">
+        <span class="tmpl-tag">0:15 · Vertical</span>
+        <h3>Social ad</h3>
+        <p>Fast cuts, hook in the first scene, captions on by default.</p>
+      </div>
+      <div class="tmpl-card">
+        <span class="tmpl-tag">0:45 · Landscape</span>
+        <h3>Customer testimonial</h3>
+        <p>Calm pacing that leaves room for a real voice to carry the scene.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing" style="background:var(--bg-alt);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">PRICING</div>
+      <h2>Start free, upgrade when it earns its keep.</h2>
+      <p></p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Starter</div>
+        <div class="price-amt">$0<span>/mo</span></div>
+        <ul class="price-list">
+          <li>3 scene-planned scripts / month</li>
+          <li>Watermarked exports</li>
+          <li>Standard voice library</li>
+        </ul>
+        <button class="ghost-btn" style="width:100%;">Start free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-name">Creator</div>
+        <div class="price-amt">$24<span>/mo</span></div>
+        <ul class="price-list">
+          <li>Unlimited scene planning</li>
+          <li>No watermark</li>
+          <li>Full voice &amp; stock library</li>
+          <li>Brand kit</li>
+        </ul>
+        <button class="cta-btn" style="width:100%;">Start 7-day trial</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Business</div>
+        <div class="price-amt">$79<span>/mo</span></div>
+        <ul class="price-list">
+          <li>Everything in Creator</li>
+          <li>Team review &amp; approvals</li>
+          <li>Priority render queue</li>
+        </ul>
+        <button class="ghost-btn" style="width:100%;">Talk to sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>
+      <div class="logo" style="font-size:20px;margin-bottom:10px;"><span class="dot"></span>TAKE</div>
+      <div class="foot-note">This is a concept preview. The scene planner above runs on live AI. Voiceover, stock footage, captioning, and final video export are shown as product direction and aren't wired up here.</div>
+    </div>
+    <div class="foot-links">
+      <a href="#tool">Try it</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const moodColors = {
+  energetic: 'var(--red)',
+  calm: 'var(--teal)',
+  dramatic: 'var(--violet)',
+  playful: 'var(--amber)',
+  professional: 'var(--steel)'
+};
+
+function loadExample(){
+  document.getElementById('scriptInput').value = `Most people find out their pipes are failing when water's already on the floor. Meet Clearline — a sensor the size of a coin that clips onto any pipe and listens for the sound of a leak before it becomes one. It texts you. Not your insurance company. You. Install it in under two minutes, no plumber required. Clearline. Hear it before you feel it.`;
+}
+
+function formatTime(sec){
+  const m = Math.floor(sec/60);
+  const s = Math.round(sec%60);
+  return m + ':' + String(s).padStart(2,'0');
+}
+
+let countdownTimer = null;
+function startCountdown(){
+  const el = document.getElementById('countdown');
+  const num = document.getElementById('leaderNum');
+  el.classList.add('active');
+  let n = 3;
+  num.textContent = n;
+  countdownTimer = setInterval(()=>{
+    n = n - 1;
+    if(n < 1) n = 3;
+    num.textContent = n;
+  }, 700);
+}
+function stopCountdown(){
+  clearInterval(countdownTimer);
+  document.getElementById('countdown').classList.remove('active');
+}
+
+async function generateStoryboard(){
+  const script = document.getElementById('scriptInput').value.trim();
+  const statusMsg = document.getElementById('statusMsg');
+  const btn = document.getElementById('generateBtn');
+  const storyboard = document.getElementById('storyboard');
+  const exportNote = document.getElementById('exportNote');
+  exportNote.textContent = '';
+
+  if(!script){
+    statusMsg.textContent = 'Paste a script first.';
+    statusMsg.classList.add('err');
+    return;
+  }
+  statusMsg.classList.remove('err');
+  statusMsg.textContent = '';
+  storyboard.classList.remove('active');
+  btn.disabled = true;
+  btn.textContent = 'Blocking scenes…';
+  startCountdown();
+
+  try{
+    const response = await fetch("/api/generate-storyboard", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ script })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || ('Request failed: ' + response.status));
+    }
+    const textBlock = (data.content || []).find(b => b.type === 'text');
+    if(!textBlock){ throw new Error('No text in response'); }
+
+    let clean = textBlock.text.trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+    const scenes = JSON.parse(clean);
+    renderStoryboard(scenes);
+    statusMsg.textContent = 'Done.';
+  } catch(err){
+    console.error(err);
+    statusMsg.textContent = "Couldn't reach the scene planner — try again.";
+    statusMsg.classList.add('err');
+  } finally {
+    stopCountdown();
+    btn.disabled = false;
+    btn.textContent = 'Break down script';
+  }
+}
+
+function renderStoryboard(scenes){
+  const filmstrip = document.getElementById('filmstrip');
+  filmstrip.innerHTML = '';
+  let cumulative = 0;
+
+  scenes.forEach(sc => {
+    const start = cumulative;
+    cumulative += (sc.duration_seconds || 4);
+    const color = moodColors[sc.mood] || 'var(--teal)';
+
+    const card = document.createElement('div');
+    card.className = 'scene-card';
+    card.style.setProperty('--mood-color', color);
+    card.innerHTML = `
+      <div class="sprockets"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="scene-top">
+        <span class="scene-num">SC. ${String(sc.scene_number).padStart(2,'0')}</span>
+        <span class="scene-tc">${formatTime(start)}</span>
+      </div>
+      <div class="scene-visual">${escapeHtml(sc.visual_description || '')}</div>
+      <div class="scene-vo">“${escapeHtml(sc.voiceover_line || '')}”</div>
+      <div class="scene-mood">${escapeHtml(sc.mood || '')}</div>
+    `;
+    filmstrip.appendChild(card);
+  });
+
+  document.getElementById('sceneCount').textContent = scenes.length;
+  document.getElementById('totalRuntime').textContent = formatTime(cumulative);
+  document.getElementById('storyboard').classList.add('active');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function showExportNote(){
+  document.getElementById('exportNote').textContent =
+    "This preview plans the shots and voiceover. Rendering to a final video file isn't connected here.";
+}
+</script>
+
+</body>
+</html>
