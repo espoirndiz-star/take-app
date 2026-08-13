@@ -12,8 +12,8 @@ export default async function handler(req, res) {
   if (!script || typeof script !== 'string' || !script.trim()) {
     return res.status(400).json({ error: 'Missing "script" in request body.' });
   }
-  if (script.length > 4000) {
-    return res.status(400).json({ error: 'Script is too long (max 4000 characters).' });
+  if (script.length > 200000) {
+    return res.status(400).json({ error: 'Script is too long (max 200000 characters).' });
   }
   if (!process.env.ANTHROPIC_API_KEY) {
     return res.status(500).json({ error: 'Server is missing ANTHROPIC_API_KEY. Set it in your hosting provider\'s environment variables.' });
