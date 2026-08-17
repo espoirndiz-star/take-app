@@ -49,8 +49,10 @@ export default async function handler(req, res) {
     if (!anthropicRes.ok) {
       return res.status(anthropicRes.status).json({ error: data?.error?.message || 'Anthropic API error.' });
     }
-
-    return res.status(200).json(data);
+console.log('stop_reason:', data.stop_reason);
+console.log('content types:', (data.content || []).map(b => b.type));
+console.log('full response:', JSON.stringify(data));  
+return res.status(200).json(data);
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Failed to reach the Anthropic API.' });
