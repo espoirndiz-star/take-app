@@ -464,6 +464,8 @@ const moodColors = {
   professional: 'var(--steel)'
 };
 
+let currentScenes = [];
+
 function loadExample(){
   document.getElementById('scriptInput').value = `Most people find out their pipes are failing when water's already on the floor. Meet Clearline — a sensor the size of a coin that clips onto any pipe and listens for the sound of a leak before it becomes one. It texts you. Not your insurance company. You. Install it in under two minutes, no plumber required. Clearline. Hear it before you feel it.`;
 }
@@ -543,11 +545,12 @@ async function generateStoryboard(){
 }
 
 function renderStoryboard(scenes){
+  currentScenes = scenes;
   const filmstrip = document.getElementById('filmstrip');
   filmstrip.innerHTML = '';
   let cumulative = 0;
 
-  scenes.forEach(sc => {
+  scenes.forEach((sc, index) => {
     const start = cumulative;
     cumulative += (sc.duration_seconds || 4);
     const color = moodColors[sc.mood] || 'var(--teal)';
@@ -564,6 +567,8 @@ function renderStoryboard(scenes){
       <div class="scene-visual">${escapeHtml(sc.visual_description || '')}</div>
       <div class="scene-vo">“${escapeHtml(sc.voiceover_line || '')}”</div>
       <div class="scene-mood">${escapeHtml(sc.mood || '')}</div>
+      <button class="link-btn" style="margin-top:10px;" id="voBtn${index}" onclick="playVoiceover(${index})">▶ Play voiceover</button>
+      <audio id="audio${index}" style="display:none;"></audio>
     `;
     filmstrip.appendChild(card);
   });
@@ -577,6 +582,41 @@ function escapeHtml(str){
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+async function playVoiceover(index){
+  const scene = currentScenes[index];
+  const btn = document.getElementById('voBtn' + index);
+  const audio = document.getElementById('audio' + index);
+  if(!scene || !btn || !audio) return;
+
+  const original = btn.textContent;
+  btn.textContent = 'Generating voice…';
+  btn.disabled = true;
+
+  try{
+    const response = await fetch('/api/generate-voiceover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: scene.voiceover_line })
+    });
+
+    if(!response.ok){
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || 'Voiceover request failed.');
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    audio.src = url;
+    await audio.play();
+    btn.textContent = original;
+  } catch(err){
+    console.error(err);
+    btn.textContent = 'Couldn\'t generate — retry';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function showExportNote(){
